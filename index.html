@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RISZ FREE Tools</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: white;
+    }
+
+    header {
+      padding: 20px;
+      text-align: left;
+    }
+
+    header h1 {
+      color: #b46cff;
+      font-size: 30px;
+      margin: 0;
+    }
+
+    header p {
+      margin: 5px 0;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    /* FPS GRAPH */
+    #fpsChart {
+      margin-top: 15px;
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(to top, rgba(140,0,255,0.4), transparent);
+      border-radius: 18px;
+      box-shadow: 0 0 15px rgba(140,0,255,0.4);
+      display: block;
+    }
+
+    .card {
+      background: #111;
+      margin: 15px;
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(180,120,255,0.25);
+    }
+
+    #tools, #gamePage {
+      padding-bottom: 120px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #b46cff;
+    }
+
+    .card p {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-top: 5px;
+    }
+
+    .toggle-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .status {
+      font-size: 14px;
+      font-weight: bold;
+      color: red;
+    }
+
+    /* SWITCH */
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 25px;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      background: gray;
+      border-radius: 25px;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      bottom: 2.5px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider {
+      background: #b46cff;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    /* SNITZ CARD */
+    .snitz-card {
+      background: linear-gradient(135deg, #003b30 0%, #001a15 100%);
+      margin: 15px;
+      padding: 20px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 128, 0.2);
+      box-shadow: 0 0 20px rgba(0, 255, 128, 0.15);
+    }
+
+    .snitz-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url('https://cdn.phototourl.com/uploads/2026-02-07-0cc167e1-3742-41b0-84cf-f99ba440467a.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.25;
+      z-index: 0;
+    }
+
+    .snitz-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .snitz-info {
+      width: 75%;
+    }
+
+    .snitz-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #e0e0e0;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .snitz-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      margin: 0;
+    }
+
+    .snitz-version {
+      font-size: 11px;
+      color: #ccc;
+      margin: 5px 0;
+      font-weight: bold;
+    }
+
+    .snitz-desc {
+      font-size: 11px;
+      color: #a0a0a0;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    /* GREEN SWITCH */
+    .green-switch {
+      position: relative;
+      width: 60px;
+      height: 32px;
+    }
+
+    .green-switch input {
+      display: none;
+    }
+
+    .green-slider {
+      position: absolute;
+      cursor: pointer;
+      background: #333;
+      border-radius: 34px;
+      inset: 0;
+      transition: 0.4s;
+    }
+
+    .green-slider:before {
+      content: "";
+      position: absolute;
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.4s;
+    }
+
+    .green-switch input:checked + .green-slider {
+      background-color: #00e676;
+      box-shadow: 0 0 10px #00e676;
+    }
+
+    .green-switch input:checked + .green-slider:before {
+      transform: translateX(28px);
+    }
+
+    /* FOOTER */
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #111;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 100;
+    }
+
+    footer button {
+      background: none;
+      border: none;
+      color: #b46cff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* SETTINGS PAGE */
+    #settingsPage {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .creditBox {
+      margin-top: 30px;
+      background: #111;
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    /* LOCK SCREEN */
+    #screenLock {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      z-index: 998;
+    }
+
+    /* INJECT OVERLAY */
+    #injectOverlay {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 20, 0.95);
+      padding: 15px 30px;
+      border-radius: 20px;
+      display: none;
+      z-index: 999;
+      text-align: center;
+    }
+
+    #loaderCircle {
+      width: 35px;
+      height: 35px;
+      border: 4px solid gray;
+      border-top: 4px solid #b46cff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #injectText {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #b46cff;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <p>TOOLS UPDATE 1.0</p>
+    <h1>RISZ FREE Tools</h1>
+    <canvas id="fpsChart"></canvas>
+  </header>
+
+  <div id="mainPage">
+    <div id="tools"></div>
+  </div>
+
+  <div id="settingsPage">
+    <h2 style="color:#b46cff;">⚙ Credits</h2>
+    <div class="creditBox">
+      <h2>RISZ FREE Tools Panel</h2>
+      <p><b>Version:</b> 1.0 Stable</p>
+      <p><b>Developer:</b> 👑 RiszXN</p>
+    </div>
+  </div>
+
+  <div id="gamePage" style="display:none; text-align:center;">
+    <h2 style="color:#b46cff; margin: 20px;">🎮 Game Panel</h2>
+
+    <div class="snitz-card">
+      <div class="snitz-content">
+        <div class="snitz-info">
+          <span class="snitz-badge">SNITZ</span>
+          <h1 class="snitz-title">Free Fire Max</h1>
+          <p class="snitz-version">Version: 2.00 File | ShanX!</p>
+          <p class="snitz-desc">
+            Game optimization tools system with Snitz Project settings.
+          </p>
+        </div>
+
+        <label class="green-switch">
+          <input type="checkbox" id="snitzToggle" onchange="toggleSnitz()">
+          <span class="green-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Extra Feature</h2>
+      <p>Coming soon.</p>
+    </div>
+  </div>
+
+  <footer>
+    <button onclick="showPage('menu')">🏠 Menu</button>
+    <button onclick="showPage('game')">🎮 Game</button>
+    <button onclick="showPage('settings')">⚙ Settings</button>
+  </footer>
+
+  <div id="screenLock"></div>
+
+  <div id="injectOverlay">
+    <div id="loaderCircle"></div>
+    <p id="injectText">Inject...</p>
+  </div>
+
+  <audio id="successSound">
+    <source src="https://www.myinstants.com/media/sounds/success-fanfare-trumpets.mp3">
+  </audio>
+
+  <script>
+    /* TOOLS DATA */
+    const toolsData = [
+      { name: "AIM-RELATED", desc: "Untuk meningkatkan akurasi tembakan." },
+      { name: "Touch Optimizer", desc: "Mengoptimalkan respon sentuhan." },
+      { name: "FPS Booster", desc: "Meningkatkan performa grafis." },
+      { name: "ROG Monitoring", desc: "Menampilkan info CPU, GPU, FPS." },
+      { name: "CPU Optimizer", desc: "Mengurangi beban CPU." },
+      { name: "Aim Assisted", desc: "Simulasi latihan recoil." }
+    ];
+
+    const toolsContainer = document.getElementById("tools");
+
+    toolsData.forEach((tool, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <h2>${tool.name}</h2>
+        <p>${tool.desc}</p>
+        <div class="toggle-container">
+          <span class="status" id="status-${index}">OFF</span>
+
+          <label class="switch">
+            <input type="checkbox" onchange="toggleTool(${index}, this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      `;
+
+      toolsContainer.appendChild(card);
+    });
+
+    function toggleTool(index, checkbox) {
+      const status = document.getElementById("status-" + index);
+
+      if (checkbox.checked) {
+        showInjectAnimation(() => {
+          status.innerText = "ON";
+          status.style.color = "#b46cff";
+        });
+      } else {
+        status.innerText = "OFF";
+        status.style.color = "red";
+      }
+    }
+
+    function toggleSnitz() {
+      if (document.getElementById("snitzToggle").checked) {
+        showInjectAnimation(() => {
+          console.log("Snitz Activated");
+        });
+      }
+    }
+
+    function showInjectAnimation(callback) {
+      const overlay = document.getElementById("injectOverlay");
+      const sound = document.getElementById("successSound");
+
+      document.getElementById("screenLock").style.display = "block";
+      overlay.style.display = "block";
+
+      setTimeout(() => {
+        document.getElementById("injectText").innerText = "Success ✅";
+        sound.play();
+
+        setTimeout(() => {
+          overlay.style.display = "none";
+          document.getElementById("screenLock").style.display = "none";
+          document.getElementById("injectText").innerText = "Inject...";
+          if (callback) callback();
+        }, 1500);
+
+      }, 2000);
+    }
+
+    function showPage(page) {
+      document.getElementById("mainPage").style.display = "none";
+      document.getElementById("settingsPage").style.display = "none";
+      document.getElementById("gamePage").style.display = "none";
+
+      if (page === "menu") document.getElementById("mainPage").style.display = "block";
+      if (page === "settings") document.getElementById("settingsPage").style.display = "block";
+      if (page === "game") document.getElementById("gamePage").style.display = "block";
+    }
+
+    /* FPS GRAPH */
+    const canvas = document.getElementById("fpsChart");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = 140;
+    }
+    resizeCanvas();
+
+    let fpsHistory = [];
+    let lastFrameTime = performance.now();
+
+    function drawFPSGraph(fps) {
+      fpsHistory.push(fps);
+      if (fpsHistory.length > 60) fpsHistory.shift();
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      fpsHistory.forEach((val, i) => {
+        let x = (i / 60) * canvas.width;
+        let y = canvas.height - (val / 120) * canvas.height;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.strokeStyle = "rgba(180,120,255,0.9)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "white";
+      ctx.fillText("FPS: " + fps.toFixed(0), 15, 25);
+    }
+
+    function fpsLoop() {
+      let now = performance.now();
+      let fps = 1000 / (now - lastFrameTime);
+      lastFrameTime = now;
+
+      drawFPSGraph(fps);
+      requestAnimationFrame(fpsLoop);
+    }
+
+    fpsLoop();
+  </script>
+
+</body>
+</html>
